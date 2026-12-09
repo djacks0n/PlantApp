@@ -20,7 +20,7 @@ create table if not exists observations (
   model_used text,
   latitude double precision,
   longitude double precision,
-  location_source text,       -- 'photo', 'browser', or null
+  location_source text,       
   observed_at timestamptz,
   created_at timestamptz default now()
 );

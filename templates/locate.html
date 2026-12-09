@@ -13,7 +13,7 @@
       <div class="card locate-card">
         <img src="{{ row.image_url }}" alt="{{ row.filename }}">
         <p><b>{{ row.common_name }}</b> - <span class="small">{{ row.filename }}</span></p>
-        <div class="pick-map" id="map-{{ row.id }}" data-id="{{ row.id }}"></div>
+        <div class="pick-map" id="map-{{ row.id }}" data-id="{{ row.id }}" data-center='{{ center|tojson }}'></div>
         <p class="small" id="status-{{ row.id }}">No location picked</p>
         <input type="hidden" name="lat_{{ row.id }}" id="lat-{{ row.id }}">
         <input type="hidden" name="lon_{{ row.id }}" id="lon-{{ row.id }}">
@@ -29,7 +29,7 @@
 <script>
 document.querySelectorAll(".pick-map").forEach(div => {
   const id = div.dataset.id;
-  const map = L.map(div).setView({{ center|tojson }}, 10);
+  const map = L.map(div).setView(JSON.parse(div.dataset.center), 10);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     attribution: "&copy; OpenStreetMap contributors",
   }).addTo(map);
