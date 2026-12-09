@@ -2,3 +2,7 @@ flask
 supabase
 python-dotenv
 gunicorn
+pillow
+folium
+torch
+torchvision

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="upload-area">
+  {% if session.user_id %}
+    <form action="{{ url_for('classify') }}" method="post" enctype="multipart/form-data">
+      <label for="images" class="big-button">Upload images</label>
+      <input type="file" id="images" name="images" accept="image/*" multiple hidden>
+      <div id="previews"></div>
+      <button type="submit" id="submit-btn" hidden>Submit for classification</button>
+    </form>
+  {% else %}
+    <a href="{{ url_for('login', next='/') }}" class="big-button">Upload images</a>
+  {% endif %}
+  {% if not real_model %}
+    <p class="note">Using stand-in predictions</p>
+  {% endif %}
+</div>
+
+<script>
+const input = document.getElementById("images");
+const previews = document.getElementById("previews");
+const submitBtn = document.getElementById("submit-btn");
+
+if (input) {
+  input.addEventListener("change", () => {
+    previews.innerHTML = "";
+    for (const file of input.files) {
+      const card = document.createElement("div");
+      card.className = "preview";
+      const name = document.createElement("p");
+      name.textContent = file.name;
+      const img = document.createElement("img");
+      img.src = URL.createObjectURL(file);
+      card.append(name, img);
+      previews.append(card);
+    }
+    submitBtn.hidden = input.files.length === 0;
+  });
+}
+</script>
+{% endblock %}

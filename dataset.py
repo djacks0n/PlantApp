@@ -11,10 +11,15 @@ from pathlib import Path
 import pandas as pd
 import torch
 from PIL import Image
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import Dataset, DataLoader, WeightedRandomSampler
 from torchvision import transforms
+import cv2
+import numpy
+import albumentations as A
+from albumentations.pytorch import ToTensorV2
 
-#invasive = even index & lookalike = odd index
+
+#invasive - even  & lookalike - odd 
 PAIRS = [
     ("Ailanthus altissima", "Rhus copallinum"), # 0, 1
     ("Elaeagnus umbellata", "Asimina triloba"), # 2, 3
@@ -36,7 +41,6 @@ CONFUSABLE_PAIRS = [(2*i, 2*i + 1) for i in range(len(PAIRS))]
 INVASIVE_IDX = set(range(0, NUM_CLASSES, 2))
 SPLIT_DIR = Path("splits")
 
-#transform for ImageNet
 IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
 
@@ -57,7 +61,7 @@ eval_transform = transforms.Compose([
 
 
 class PlantDataset(Dataset):
-    #Reads one of splits/train.csv, splits/val.csv, splits/test.csv
+    #arg: split: splits/train.csv, splits/val.csv, splits/test.csv
 
     def __init__(self, split_csv, transform):
         df = pd.read_csv(split_csv)
@@ -71,6 +75,18 @@ class PlantDataset(Dataset):
     def __getitem__(self, i):
         image = Image.open(self.paths[i]).convert("RGB")
         return self.transform(image), self.labels[i]
+
+        '''
+        image = cv2.imread(self.paths[i])
+        image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
+        image_np = np.array(image)
+
+
+        if self.transform:
+            image = self.transform(image=image_np)['image']
+
+        return image, self.labels[i]
+        '''
 
 
 def get_dataloaders(batch_size=32, num_workers=2):

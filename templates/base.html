@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Plant ID{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav class="topbar">
+    <a href="{{ url_for('index') }}" class="home">Plant ID</a>
+    <a href="{{ url_for('map_page') }}">Map</a>
+    <a href="{{ url_for('observations') }}">Observations</a>
+    <a href="{{ url_for('settings') }}">Settings</a>
+    <span class="spacer"></span>
+    {% if session.user_id %}
+      <a href="{{ url_for('profile') }}" class="avatar" title="Your profile">{{ session.username[0]|upper }}</a>
+    {% else %}
+      <a href="{{ url_for('login') }}">Log in</a>
+      <a href="{{ url_for('signup') }}">Sign up</a>
+    {% endif %}
+  </nav>
+
+  <main>
+    {% for message in get_flashed_messages() %}
+      <p class="flash">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

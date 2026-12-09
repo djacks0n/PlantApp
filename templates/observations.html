@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Your observations{% endblock %}
+{% block content %}
+<h2>Your observations</h2>
+
+<form method="get" class="filters">
+  <select name="species">
+    <option value="">All species</option>
+    {% for name in class_names %}
+      <option value="{{ name }}" {% if name == species %}selected{% endif %}>{{ common_names[name] }} ({{ name }})</option>
+    {% endfor %}
+  </select>
+  <label>From <input type="date" name="start" value="{{ start }}"></label>
+  <label>To <input type="date" name="end" value="{{ end }}"></label>
+  <button type="submit">Filter</button>
+  <a href="{{ url_for('observations') }}">Clear</a>
+</form>
+
+<p><a href="{{ url_for('map_page') }}">See these on the map</a></p>
+
+{% if not rows %}
+  <p>No observations yet.</p>
+{% endif %}
+
+<div class="grid">
+  {% for row in rows %}
+    <div class="card">
+      <img src="{{ row.image_url }}" alt="{{ row.filename }}">
+      <p><b>{{ row.common_name }}</b><br><i>{{ row.species }}</i></p>
+      <p class="{{ 'invasive' if row.is_invasive else 'native' }}">{{ 'Invasive' if row.is_invasive else 'Native' }}</p>
+      <p>{{ '%.0f'|format(row.confidence * 100) }}% confident{% if row.model_used == 'stand-in' %} (stand-in){% endif %}</p>
+      <p class="small">{{ row.observed_at[:10] }} - {{ row.filename }}<br>
+        {% if row.latitude is not none %}{{ '%.4f'|format(row.latitude) }}, {{ '%.4f'|format(row.longitude) }}{% else %}No location - <a href="{{ url_for('locate') }}">Add location</a>{% endif %}
+      </p>
+      <form method="post" action="{{ url_for('remove_observation', obs_id=row.id) }}"
+            onsubmit="return confirm('Remove this observation? This can\'t be undone.');">
+        <button type="submit">Remove</button>
+      </form>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

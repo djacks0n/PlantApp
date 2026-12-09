@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Map{% endblock %}
+{% block content %}
+<p>
+  {{ count }} pin{{ '' if count == 1 else 's' }}. Red = invasive, green = native.
+  {% if session.user_id %}
+    {% if only_mine %}Showing only yours - <a href="{{ url_for('map_page') }}">Show everyone's</a>
+    {% else %}Showing everyone's - <a href="{{ url_for('map_page', mine=1) }}">Show only mine</a>{% endif %}
+  {% endif %}
+</p>
+<div class="map">{{ map_html|safe }}</div>
+{% endblock %}

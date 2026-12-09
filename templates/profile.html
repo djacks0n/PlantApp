@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Profile{% endblock %}
+{% block content %}
+<h2>{{ user.username }}</h2>
+<p>Joined {{ user.created_at[:10] }}</p>
+<p>{{ total }} observation{{ '' if total == 1 else 's' }} ({{ invasive }} invasive, {{ total - invasive }} native)</p>
+<p><a href="{{ url_for('observations') }}">Your observations</a> - <a href="{{ url_for('logout') }}">Log out</a></p>
+{% endblock %}

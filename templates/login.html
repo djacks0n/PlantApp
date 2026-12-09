@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Log in{% endblock %}
+{% block content %}
+<form method="post" class="auth">
+  <h2>Log in</h2>
+  <input type="hidden" name="next" value="{{ next }}">
+  <label>Username <input name="username" required autocomplete="username"></label>
+  <label>Password <input name="password" type="password" required autocomplete="current-password"></label>
+  <button type="submit">Log in</button>
+  <p class="small">Don't have an account? <a href="{{ url_for('signup', next=next) }}">Sign up</a></p>
+</form>
+{% endblock %}

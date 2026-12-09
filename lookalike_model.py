@@ -11,14 +11,14 @@ from dataset import get_dataloaders, NUM_CLASSES, CLASS_NAMES, CONFUSABLE_PAIRS
 
 seed = 67
 frozen_epochs = 5
-finetune_epochs = 20
+finetune_epochs = 30
 batch_size = 32
 frozen_lr = 0.001 #drop to 0.0001 if too fast
 finetune_lr = 0.00001
-pair_penalty = 3.0 #how much extra a look-alike mistake costs
+pair_penalty = 3.0 
 
 weights_save_path = "lookalike_model.pth" #save model
-local_save_path = f"/tmp/{os.environ.get('USER', 'me')}_lookalike_model.pth" #server's own disk, not the home folder
+local_save_path = f"/tmp/{os.environ.get('USER', 'me')}_lookalike_model.pth" 
 accuracy_save_path = "lookalike_model.csv"
 confusion_save_path = "lookalike_confusion_matrix.csv"
 pairs_save_path = "lookalike_pair_results.csv"
@@ -26,8 +26,8 @@ pairs_save_path = "lookalike_pair_results.csv"
 class PairAwareLoss(nn.Module):
     def __init__(self, num_classes, confusable_pairs, penalty):
         super().__init__()
-        self.base_loss = nn.CrossEntropyLoss(reduction="none") #array of indivdual per_image_losses with reduction = none
-
+        self.base_loss = nn.CrossEntropyLoss(reduction="none") #array of indivdual per_image_losses with reduction = none for individual loss value
+        
         penalty_matrix = torch.ones(num_classes, num_classes)
         for invasive, native in confusable_pairs:
             penalty_matrix[invasive][native] = penalty
@@ -37,7 +37,7 @@ class PairAwareLoss(nn.Module):
     def forward(self, outputs, labels):
         per_image_loss = self.base_loss(outputs, labels)
         predicted = outputs.argmax(dim=1)
-        weights = self.penalty_matrix[labels, predicted] #3 if it mixed up a look-alike pair, otherwise 1
+        weights = self.penalty_matrix[labels, predicted] # 3 if it mixed up a look-alike pair, otherwise 1
         return (per_image_loss * weights).mean()
         
 
@@ -169,11 +169,6 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     print(f"Using device: {device}")
 
-    print("testing that saving works...")
-    torch.save(torch.zeros(25_000_000), "save_test.pth")
-    os.remove("save_test.pth")
-    print("saving works")
-
     train_loader, val_loader, test_loader = get_dataloaders(batch_size=batch_size)
 
     model = make_model().to(device) #load line under if crash
@@ -211,9 +206,7 @@ def main():
 
         if val_acc > best_val_acc:
             best_val_acc = val_acc
-            # old
-            # best_weights = copy.deepcopy(model.state_dict())
-            best_weights = {name: tensor.detach().cpu().clone() for name, tensor in model.state_dict().items()} #copy to regular memory, off the GPU
+            best_weights = {name: tensor.detach().cpu().clone() for name, tensor in model.state_dict().items()} 
             print("  new best val accuracy")
 
         history.append({
@@ -246,8 +239,6 @@ def main():
 
     print(f"\nsaving to {local_save_path}...")
     torch.save(best_weights, local_save_path)
-    print("saved")
-    print(f"copying to {weights_save_path}... if this hangs, Ctrl+C and copy it yourself from a new terminal:")
     print(f"  cp {local_save_path} {os.path.abspath(weights_save_path)}")
     shutil.copy(local_save_path, weights_save_path)
     print("copied")

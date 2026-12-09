@@ -2,3 +2,5 @@
 DATASET/
 TESTING/
 plant_images/
+__pycache__/
+*.pth

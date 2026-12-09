@@ -1,0 +1,93 @@
+body { 
+    margin: 0; font-family: sans-serif; 
+}
+.topbar { 
+    display: flex; gap: 16px; align-items: center; padding: 10px 16px; border-bottom: 1px solid #ccc;
+ }
+.topbar a { 
+    text-decoration: none; color: inherit;
+ }
+.topbar .home { 
+    font-weight: bold; 
+}
+.spacer { 
+    flex: 1; 
+}
+.avatar { 
+    width: 32px; height: 32px; border-radius: 50%; background: #2e7d32; color: white;
+          display: flex; align-items: center; justify-content: center; font-weight: bold;
+}
+main { 
+    padding: 16px; 
+}
+.flash {
+     background: #fff3cd; padding: 8px;
+}
+.note, .small { 
+    color: #666; font-size: 0.85em; 
+}
+
+.upload-area { 
+    display: flex; flex-direction: column; align-items: center; margin-top: 12vh; gap: 16px; 
+}
+.upload-area form { 
+    display: flex; flex-direction: column; align-items: center; gap: 16px; 
+}
+.big-button { 
+    padding: 24px 48px; font-size: 1.4em; border: 2px solid #2e7d32; border-radius: 8px;
+              cursor: pointer; text-decoration: none; color: #2e7d32; 
+}
+#previews { 
+    display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 700px; 
+}
+.preview { 
+    width: 120px; text-align: center; 
+}
+.preview p { 
+    font-size: 0.75em; margin: 0 0 4px; overflow-wrap: anywhere; 
+}
+.preview img { 
+    width: 120px; height: 120px; object-fit: cover; 
+}
+
+.auth { 
+    display: flex; flex-direction: column; gap: 10px; max-width: 280px; margin: 10vh auto; 
+}
+.auth label { 
+    display: flex; flex-direction: column; 
+}
+
+.filters { 
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; 
+}
+.grid { 
+    display: flex; flex-wrap: wrap; gap: 16px; 
+}
+.card { 
+    width: 200px; border: 1px solid #ddd; padding: 8px; 
+}
+.card img { 
+    width: 100%; height: 160px; object-fit: cover; 
+}
+.card p { 
+    margin: 4px 0; 
+}
+.invasive { 
+    color: #c62828; font-weight: bold; }
+.native {
+     color: #2e7d32; font-weight: bold; 
+}
+
+.map { 
+    height: 75vh; 
+}
+.map > div { 
+    height: 100%; 
+}
+
+.locate-card { 
+    width: 300px; 
+}
+.pick-map { 
+    height: 220px; cursor: crosshair;
+}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Add locations{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<h2>Where were these taken?</h2>
+<p>These photos didn't have a location saved in them. Click the map where you took each one.</p>
+
+<form method="post">
+  <div class="grid">
+    {% for row in rows %}
+      <div class="card locate-card">
+        <img src="{{ row.image_url }}" alt="{{ row.filename }}">
+        <p><b>{{ row.common_name }}</b> - <span class="small">{{ row.filename }}</span></p>
+        <div class="pick-map" id="map-{{ row.id }}" data-id="{{ row.id }}"></div>
+        <p class="small" id="status-{{ row.id }}">No location picked</p>
+        <input type="hidden" name="lat_{{ row.id }}" id="lat-{{ row.id }}">
+        <input type="hidden" name="lon_{{ row.id }}" id="lon-{{ row.id }}">
+      </div>
+    {% endfor %}
+  </div>
+  <p>
+    <button type="submit">Save locations</button>
+    <a href="{{ url_for('observations') }}">Skip for now</a>
+  </p>
+</form>
+
+<script>
+document.querySelectorAll(".pick-map").forEach(div => {
+  const id = div.dataset.id;
+  const map = L.map(div).setView({{ center|tojson }}, 10);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors",
+  }).addTo(map);
+  let marker = null;
+  map.on("click", e => {
+    if (marker) marker.setLatLng(e.latlng); else marker = L.marker(e.latlng).addTo(map);
+    document.getElementById("lat-" + id).value = e.latlng.lat;
+    document.getElementById("lon-" + id).value = e.latlng.lng;
+    document.getElementById("status-" + id).textContent =
+      e.latlng.lat.toFixed(4) + ", " + e.latlng.lng.toFixed(4);
+  });
+});
+</script>
+{% endblock %}
