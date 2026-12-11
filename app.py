@@ -227,14 +227,19 @@ def map_page():
     query = supabase.table("observations").select("*")
     if only_mine:
         query = query.eq("user_id", session["user_id"])
-    rows = query.execute().data
+    rows = supabase.table("observations").select('*, app_users!inner(username)').execute().data       
+    
     for row in rows:
+        username = row["app_users"]["username"]
+        print(username)
         if row["latitude"] is None or row["longitude"] is None:
             continue
         popup = (
             f'<b>{row["common_name"]}</b><br><i>{row["species"]}</i><br>'
             f'{"Invasive" if row["is_invasive"] else "Native"} - {row["confidence"]:.0%}<br>'
+            f'<b>Username</b>: {username}<br>'
             f'{row["observed_at"][:10]}<br><img src="{row["image_url"]}" width="150">'
+
         )
         folium.Marker(
             [row["latitude"], row["longitude"]],
