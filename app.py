@@ -224,10 +224,10 @@ def map_page():
     count = 0
     only_mine = request.args.get("mine") == "1" and "user_id" in session
 
-    query = supabase.table("observations").select("*")
+    query = supabase.table("observations").select("*, app_users!inner(username)")
     if only_mine:
         query = query.eq("user_id", session["user_id"])
-    rows = supabase.table("observations").select('*, app_users!inner(username)').execute().data       
+    rows = query.execute().data
     
     for row in rows:
         username = row["app_users"]["username"]
